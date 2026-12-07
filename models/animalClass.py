@@ -1,6 +1,12 @@
 import turtle
 import random
 
+# Terrain colors (one favorite zone per animal)
+FOREST = "light green"   # monkey
+WATER = "light blue"     # turtle
+FOX_ZONE = "light coral" # fox
+DOG_ZONE = "burlywood"   # dog (dirt path)
+
 # The Animal class represents a generic animal in the race.
 # It includes basic attributes and methods that all animals will share.
 class Animal:
@@ -31,7 +37,6 @@ class Animal:
     def check_area(self, track):
         current_x = self.turtle.xcor()  # Get the current x-coordinate of the turtle.
         current_color = track.get_color_under_turtle(current_x)  # Get the color of the track under the turtle.
-        print(current_color)  # Print the current color for debugging purposes.
         if current_color != self.last_color:  # If the terrain color has changed,
             self.adjust_speed(current_color)  # Adjust the speed based on the new terrain color.
             self.last_color = current_color  # Update the last color to the new terrain color.
@@ -41,41 +46,54 @@ class Animal:
         pass
 
 # The Dog class represents a dog in the race.
-# It inherits from the Animal class and can have additional or overridden methods.
+# It is faster on its own zone (burlywood) and slower on the other animals' zones.
 class Dog(Animal):
     def __init__(self, start_pos):
         super().__init__("images/dog.gif", "brown", start_pos)  # Initialize with a dog shape and brown color.
 
-    # Placeholder method to adjust speed based on the terrain color.
     def adjust_speed(self, color):
-        pass
+        if color == DOG_ZONE:
+            self.speed += 0.5
+        elif color in (FOREST, WATER, FOX_ZONE):
+            self.speed -= 0.5
+        else:  # Normal terrain.
+            self.speed = 1
 
 # The TurtleRacer class represents a turtle in the race.
-# It inherits from the Animal class and overrides the adjust_speed method.
 class TurtleRacer(Animal):
     def __init__(self, start_pos):
         super().__init__("turtle", "green", start_pos)  # Initialize with a turtle shape and green color.
 
-    # Method to adjust the speed of the turtle based on the terrain color.
     def adjust_speed(self, color):
-        if color == "light blue":  # Water terrain.
+        if color == WATER:
             self.speed += 0.5
-        elif color == "light green":  # Forest terrain.
+        elif color in (FOREST, FOX_ZONE, DOG_ZONE):
             self.speed -= 0.5
         else:  # Normal terrain.
             self.speed = 1
 
 # The Monkey class represents a monkey in the race.
-# It inherits from the Animal class and overrides the adjust_speed method.
 class Monkey(Animal):
     def __init__(self, start_pos):
         super().__init__("images/monkey.gif", "orange", start_pos)  # Initialize with a monkey shape and orange color.
 
-    # Method to adjust the speed of the monkey based on the terrain color.
     def adjust_speed(self, color):
-        if color == "light green":  # Forest terrain.
+        if color == FOREST:
             self.speed += 0.5
-        elif color == "light blue":  # Water terrain.
+        elif color in (WATER, FOX_ZONE, DOG_ZONE):
+            self.speed -= 0.5
+        else:  # Normal terrain.
+            self.speed = 1
+
+# The Fox class represents a fox in the race.
+class Fox(Animal):
+    def __init__(self, start_pos):
+        super().__init__("images/fox.gif", "light coral", start_pos)  # Initialize with a fox shape and light red color.
+
+    def adjust_speed(self, color):
+        if color == FOX_ZONE:
+            self.speed += 0.5
+        elif color in (FOREST, WATER, DOG_ZONE):
             self.speed -= 0.5
         else:  # Normal terrain.
             self.speed = 1

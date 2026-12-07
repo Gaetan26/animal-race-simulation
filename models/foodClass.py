@@ -27,3 +27,7 @@ class Lettuce(Food):
 class Banana(Food):
     def __init__(self, position):
         super().__init__("orange", "images/banana.gif", position)
+
+class Chick(Food):
+    def __init__(self, position):
+        super().__init__("red", "images/chick.gif", position)

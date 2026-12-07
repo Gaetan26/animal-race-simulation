@@ -1,47 +1,52 @@
-
 from controller.animalRaceGame import *
 import turtle
 
-def initialize():       
+def is_close(animal, food):
+    """True if the animal is on the food (within 10 pixels on both axes)."""
+    return (abs(animal.get_position()[0] - food.get_position()[0]) < 10
+            and abs(animal.get_position()[1] - food.get_position()[1]) < 10)
+
+def initialize():
     # Register shapes
     turtle.register_shape("images/dog.gif")
     turtle.register_shape("images/monkey.gif")
+    turtle.register_shape("images/fox.gif")
     turtle.register_shape("images/banana.gif")
     turtle.register_shape("images/bone.gif")
     turtle.register_shape("images/lettuce.gif")
+    turtle.register_shape("images/chick.gif")
 
     game = AnimalRaceGame()
-    game.track.create_random_areas(5, ["light green", "light blue"])
-    monkey, dog, turtle_racer = game.create_animals()
-    foods = game.create_food_items(5)
-    
+    # light green = singe, light blue = tortue, light coral = renard, burlywood = chien
+    game.track.create_random_areas(6, ["light green", "light blue", "light coral", "burlywood"])
+    monkey, dog, turtle_racer, fox = game.create_animals()
+    foods = game.create_food_items(6)
+
     game.track.draw_lanes()
 
-    while monkey.get_position()[0] < game.finish_line and dog.get_position()[0] < game.finish_line and turtle_racer.get_position()[0] < game.finish_line:
-        monkey.move(game.track)
-        dog.move(game.track)
-        turtle_racer.move(game.track)
-        print(monkey.speed,"   ",dog.speed,"   ",turtle_racer.speed)
-        print(monkey.last_color,"   ",dog.last_color,"   ",turtle_racer.last_color)
+    # Which animal eats which food
+    eaters = [
+        (monkey, Banana),
+        (dog, Bone),
+        (turtle_racer, Lettuce),
+        (fox, Chick),
+    ]
+    racers = [monkey, dog, turtle_racer, fox]
 
-        for food in foods:
-            if isinstance(food, Banana) and abs(monkey.get_position()[0] - food.get_position()[0]) < 10 and abs(monkey.get_position()[1] - food.get_position()[1]) < 10:
-                monkey.double_speed()
-                food.hide()
-                foods.remove(food)
-                break
+    while all(racer.get_position()[0] < game.finish_line for racer in racers):
+        for racer in racers:
+            racer.move(game.track)
 
-            if isinstance(food, Bone) and abs(dog.get_position()[0] - food.get_position()[0]) < 10 and abs(dog.get_position()[1] - food.get_position()[1]) < 10:
-                dog.double_speed()
-                food.hide()
-                foods.remove(food)
-                break
+        print(monkey.speed, "   ", dog.speed, "   ", turtle_racer.speed, "   ", fox.speed)
+        print(monkey.last_color, "   ", dog.last_color, "   ", turtle_racer.last_color, "   ", fox.last_color)
 
-            if isinstance(food, Lettuce) and abs(turtle_racer.get_position()[0] - food.get_position()[0]) < 10 and abs(turtle_racer.get_position()[1] - food.get_position()[1]) < 10:
-                turtle_racer.double_speed()
-                food.hide()
-                foods.remove(food)
-                break
+        for food in foods[:]:
+            for animal, food_type in eaters:
+                if isinstance(food, food_type) and is_close(animal, food):
+                    animal.double_speed()
+                    food.hide()
+                    foods.remove(food)
+                    break
 
     winners = []
     if monkey.get_position()[0] >= game.finish_line:
@@ -50,6 +55,8 @@ def initialize():
         winners.append("Dog")
     if turtle_racer.get_position()[0] >= game.finish_line:
         winners.append("Turtle")
+    if fox.get_position()[0] >= game.finish_line:
+        winners.append("Fox")
 
     if len(winners) > 1:
         display_text = "It's a tie between: " + ", ".join(winners)
